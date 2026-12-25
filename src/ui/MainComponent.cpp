@@ -2121,7 +2121,7 @@ void MainComponent::resized()
     placeTouchSuggestion(); // (round 190pm)
     placeLatencyCard();     // (round 190xd)
     using toolbarlayout::Group;
-    if (auto* p = getPeer(); p != nullptr && p->getCurrentRenderingEngine() != 0) p->setCurrentRenderingEngine (0); // TEMP-RENDER
+    for (int i = juce::ComponentPeer::getNumPeers(); --i >= 0;) if (auto* p = juce::ComponentPeer::getPeer (i); p->getCurrentRenderingEngine() != 0) p->setCurrentRenderingEngine (0); // TEMP-RENDER
     if (const auto size = toolbarlayout::effectiveIconSize (toolbarLayout.iconSize, getWidth()); size != appliedIconSize)
         applyIconSizing (size);
     dividers.clear();
