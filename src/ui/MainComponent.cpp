@@ -2123,20 +2123,15 @@ void MainComponent::resized()
     using toolbarlayout::Group;
     const juce::ScopeGuard tempDump { [this] {
         juce::String s;
-        std::function<void (juce::Component&, int)> walk = [&] (juce::Component& c, int depth) {
-            for (auto* k : c.getChildren())
-            {
-                if (! k->isVisible()) continue;
-                const auto r = getLocalArea (k, k->getLocalBounds());
-                if (r.getRight() > getWidth())
-                    s << depth << " " << typeid (*k).name() << " " << k->getComponentID() << " " << r.toString() << "\n";
-                if (depth < 3) walk (*k, depth + 1);
-            }
-        };
-        walk (*this, 1);
-        juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("lynx-bounds.txt")
-            .replaceWithText ("main=" + juce::String (getWidth()) + "\n" + s);
-    } };
+        s << "main=" << getWidth() << " global=" << juce::Desktop::getInstance().getGlobalScaleFactor() << "\n";
+        if (auto* p = getPeer())
+            s << "peerScale=" << p->getPlatformScaleFactor() << " peer=" << p->getBounds().toString()
+              << " renderer=" << p->getCurrentRenderingEngine() << "\n";
+        for (auto* k : getChildren())
+            if (k->isVisible())
+                s << typeid (*k).name() << " " << k->getComponentID() << " " << getLocalArea (k, k->getLocalBounds()).toString() << "\n";
+        juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("lynx-bounds.txt").replaceWithText (s);
+    } }; // TEMP-DUMP
     if (const auto size = toolbarlayout::effectiveIconSize (toolbarLayout.iconSize, getWidth()); size != appliedIconSize)
         applyIconSizing (size);
     dividers.clear();
