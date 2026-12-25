@@ -2121,7 +2121,22 @@ void MainComponent::resized()
     placeTouchSuggestion(); // (round 190pm)
     placeLatencyCard();     // (round 190xd)
     using toolbarlayout::Group;
-    juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("lynx-width.txt").appendText ("main=" + juce::String (getWidth()) + " window=" + juce::String (getTopLevelComponent()->getWidth()) + " screenX=" + juce::String (getScreenX()) + "\n"); // TEMP-WIDTH
+    const juce::ScopeGuard tempDump { [this] {
+        juce::String s;
+        std::function<void (juce::Component&, int)> walk = [&] (juce::Component& c, int depth) {
+            for (auto* k : c.getChildren())
+            {
+                if (! k->isVisible()) continue;
+                const auto r = getLocalArea (k, k->getLocalBounds());
+                if (r.getRight() > getWidth())
+                    s << depth << " " << typeid (*k).name() << " " << k->getComponentID() << " " << r.toString() << "\n";
+                if (depth < 3) walk (*k, depth + 1);
+            }
+        };
+        walk (*this, 1);
+        juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("lynx-bounds.txt")
+            .replaceWithText ("main=" + juce::String (getWidth()) + "\n" + s);
+    } };
     if (const auto size = toolbarlayout::effectiveIconSize (toolbarLayout.iconSize, getWidth()); size != appliedIconSize)
         applyIconSizing (size);
     dividers.clear();
