@@ -9267,7 +9267,6 @@ public:
     }
 
     juce::Component& page() noexcept { return *inner; }
-    void refit() { fitToPage(); }
     int storedScale() const noexcept { return stored; }
     juce::Point<int> pageSize() const { return { juce::jmax (1, inner->getWidth()), juce::jmax (1, inner->getHeight()) }; }
 
@@ -9613,12 +9612,10 @@ public:
                 headerToggle.setToggleState (windowplaces::headerHidden (headerMemory), juce::dontSendNotification);
                 headerToggle.onClick = [this, frame] {
                     frame->setHeaderCollapsed (headerToggle.getToggleState());
-                    fitWindowToPage();
                     windowplaces::setHeaderHidden (headerMemory, headerToggle.getToggleState());
                 };
                 Component::addAndMakeVisible (headerToggle);
                 frame->setHeaderCollapsed (headerToggle.getToggleState());
-                fitWindowToPage();
                 frame->movePresetsToTitleBar (*this);
                 titlePresets = frame->presetComponent();
                 getProperties().set ("lynxTitleRight", (titlePresets != nullptr ? titlePresetsWidth + 6 : 0) + captionWidth);
@@ -9744,15 +9741,6 @@ public:
                     safe->setStoredScale (editorscale::storedFor (percent));
             });
         return sizes;
-    }
-
-    // the window takes the page's size again (the page changed its height)
-    void fitWindowToPage()
-    {
-        if (captionized) // only the title bar is showing: leave its size alone
-            return;
-        scaled->refit();
-        setContentComponentSize (scaled->getWidth(), scaled->getHeight());
     }
 
     void setStoredScale (int stored)
