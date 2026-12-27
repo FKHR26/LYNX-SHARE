@@ -1976,8 +1976,8 @@ bool dockFitOn = true;
 int keepDockedSize = 0;
 }
 
-KeepDockedSize::KeepDockedSize() { ++KeepDockedSize; }
-KeepDockedSize::~KeepDockedSize() { --KeepDockedSize; }
+KeepDockedSize::KeepDockedSize() { ++keepDockedSize; }
+KeepDockedSize::~KeepDockedSize() { --keepDockedSize; }
 
 void setDockFitForTest (bool on)
 {
@@ -1993,7 +1993,7 @@ juce::Rectangle<int> dockedFit (juce::Component& window, juce::Rectangle<int> r,
 {
     if (area.getWidth() <= 0 || area.getHeight() <= 0 || r.isEmpty())
         return r;
-    if (! dockFitOn || KeepDockedSize > 0) // (RC-3: the place clamped into the workspace, the size kept)
+    if (! dockFitOn || keepDockedSize > 0) // (RC-3: the place clamped into the workspace, the size kept)
     {
         r.setX (juce::jlimit (area.getX(), juce::jmax (area.getX(), area.getRight() - r.getWidth()), r.getX()));
         r.setY (juce::jlimit (area.getY(), juce::jmax (area.getY(), area.getBottom() - r.getHeight()), r.getY()));
