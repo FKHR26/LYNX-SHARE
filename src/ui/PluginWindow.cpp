@@ -2684,6 +2684,7 @@ public:
         addAndMakeVisible (headerToggle);
         // the gear (PR #256): the header shows until it hides it (lit while hidden); rememberHeader gives the window its key
         headerToggle.onClick = [this] {
+            const KeepDockedSize keep;
             if (auto* wrapped = dynamic_cast<WrappedEditor*> (shownContent))
                 wrapped->setHeaderCollapsed (headerToggle.getToggleState());
             windowplaces::setHeaderHidden (headerMemory, headerToggle.getToggleState());

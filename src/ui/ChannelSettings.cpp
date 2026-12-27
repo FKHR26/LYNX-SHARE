@@ -9620,6 +9620,7 @@ public:
                     headerMemory = windowplaces::headerKey ("channel", windowplaces::channelKey (song.channels[(std::size_t) channel].uid, channel));
                 headerToggle.setToggleState (windowplaces::headerHidden (headerMemory), juce::dontSendNotification);
                 headerToggle.onClick = [this, frame] {
+                    const KeepDockedSize keep;
                     frame->setHeaderCollapsed (headerToggle.getToggleState());
                     windowplaces::setHeaderHidden (headerMemory, headerToggle.getToggleState());
                 };

@@ -56,6 +56,12 @@ struct DockedSizing
 };
 // Where `window` (now at `r`) goes inside `area` (the same coordinates); no change when it fits.
 juce::Rectangle<int> dockedFit (juce::Component& window, juce::Rectangle<int> r, juce::Rectangle<int> area);
+// while one of these exists, docked windows keep their size (used by the header button)
+struct KeepDockedSize
+{
+    KeepDockedSize();
+    ~KeepDockedSize();
+};
 // A docked window (a native child of the workspace, or drawn by the main window) fitted now; false when it is not docked
 // or was already fitting.
 bool fitDockedWindow (juce::Component& window);
