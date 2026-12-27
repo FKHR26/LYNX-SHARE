@@ -9314,6 +9314,7 @@ private:
         {
             const auto fit = juce::jmax (0.05, juce::jmin ((double) getWidth() / size.x, (double) getHeight() / size.y));
             inner->setTransform (juce::AffineTransform::scale ((float) fit));
+            stored = editorscale::storedFor (editorscale::percentForWidth (juce::roundToInt (size.x * fit), size.x));
         }
     }
 
