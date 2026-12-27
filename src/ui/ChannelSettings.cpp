@@ -9306,12 +9306,13 @@ private:
         inner->setTopLeftPosition (0, 0);
         inner->setTransform (juce::AffineTransform::scale ((float) factor));
         const auto size = pageSize();
-        const auto w = setSize (juce::roundToInt (size.x * factor), h = juce::roundToInt (size.y * factor));
+        const auto w = setSize (juce::roundToInt (size.x * factor);
+        const auto h = juce::roundToInt (size.y * factor));
         setSize (w, h);
         // the docked window may have shrunk us to fit the workspace: scale the page to the size we really got
         if (! frozen && (getWidth() != w || getHeight() != h))
         {
-            const auto fit = juce::max (0.05, juce::jmin ((double)getWidth() / size.x (double) getHeight / size.y));
+            const auto fit = juce::max (0.05, juce::jmin ((double) getWidth() / size.x (double) getHeight / size.y));
             inner->setTransform (juce::AffineTransform::scale ((float) fit));
         }
     }
