@@ -2643,7 +2643,7 @@ class DockedPluginFrame final : public juce::Component, public EditorHost, publi
 {
 public:
     DockedPluginFrame (std::shared_ptr<void> keepAlive, juce::AudioPluginInstance& p, const juce::String& title, PluginWindows::WrapperContext context,
-                       Workspace& w)
+                       Workspace& w, const juce::String& headerKey)
         : EditorHost (std::move (keepAlive), p, title, std::move (context)),
           workspace (w)
     {
@@ -2700,6 +2700,7 @@ public:
             limits.setMinimumSize (200, titleHeight + 60);
             addAndMakeVisible (*corner);
         }
+        rememberHeader (headerKey);
         const auto size = juce::Rectangle<int> (content->getWidth(), content->getHeight() + titleHeight);
         setBounds (workspace.placeForDockedFrame (size.getWidth(), size.getHeight()));
 
@@ -3196,7 +3197,10 @@ std::unique_ptr<EditorHost> makeHost (std::shared_ptr<void> owner, juce::AudioPl
                                       PluginWindows::WrapperContext context, bool deferEditor = false)
 {
     if (! deferEditor && hostIsDocked (plugin, context, title))
-        return std::make_unique<DockedPluginFrame> (std::move (owner), plugin, title, std::move (context), *dockWorkspace());
+    {
+        const auto headerKey = windowplaces::headerKey ("plugin", placeKeyFor (context));
+        return std::make_unique<DockedPluginFrame> (std::move (owner), plugin, title, std::move (context), *dockWorkspace(), headerKey);
+    }
     return std::make_unique<PluginWindow> (std::move (owner), plugin, title, std::move (context), deferEditor);
 }
 

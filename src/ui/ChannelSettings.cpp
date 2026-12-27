@@ -9376,6 +9376,14 @@ private:
 
 void openWindow (AudioEngine& engine, int channel, bool modulation);
 
+static bool channelHeaderHidden (AudioEngine& engine, int channel, bool modulation)
+{
+    const auto& list = engine.getSong().channels;
+    if (modulation || channel < 0 || channel >= (int) list.size())
+        return false;
+    return windowplaces::headerHidden (windowplaces::headerKey ("channel", windowplaces::channelKey (list[(std::size_t) channel].uid, channel)));
+}
+
 class HeaderToggle final : public juce::Button
 {
 public:
@@ -9571,6 +9579,10 @@ public:
         setConstrainer (&aspect);
         setResizable (true, false);
 
+        if (auto* frame = dynamic_cast<ChannelFrame*> (&scaled->page()))
+            if (channelHeaderHidden (engine, channel, modulation))
+                frame->setHeaderCollapsed (true);
+
         auto docked = shot;
         if (shot) // (as dockOrKeepAbove makes a docked window: LYNX's title bar, the close button alone)
         {
@@ -9606,6 +9618,8 @@ public:
                 };
                 spec.detached = ! docked; // (a window of the system's when docking is off: shown, not switched here)
             };
+            if (! docked)
+                frame->setHeaderCollapsed (false);
             if (docked)
             {
                 setTitleBarTextCentred (false);
@@ -9863,7 +9877,10 @@ void openWindow (AudioEngine& engine, int channel, bool modulation)
             w->toFront (true);
             return;
         }
-
+    
+    std::optional<KeepDockedSize> keepSize;
+    if (channelHeaderHidden (engine, channel, modulation))
+        keepSize.emplace();
     windows().push_back (std::make_unique<SettingsWindow> (engine, channel, modulation));
     // round 190oa (DF-130): the channel window keeps its place with the project (FL's wrapper record)
     if (const auto& channels = engine.getSong().channels; ! modulation && channel >= 0 && channel < (int) channels.size())
