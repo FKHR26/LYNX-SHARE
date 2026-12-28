@@ -20031,8 +20031,8 @@ bool PlaylistComponent::liveFrame (double nowMs)
         if (EditorGlobals::get().followsNow (EditorGlobals::FollowView::playlist) && playing && newStart != scrollTicks)
         {
             scrollTicks = newStart;
-            followSeenScroll = scrollTicks; // (round 190im: not a scroll by hand)
             updateScrollBars();
+            followSeenScroll = scrollTicks; // (after the scroll bars: follow's own move; round 190im: not a scroll by hand)
             if (continuous)
                 repaintScrolled();
             else

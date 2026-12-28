@@ -334,15 +334,17 @@ public:
     int followPausesOnEdit = -1;
     bool followPausing() const noexcept { return followPausesOnEdit < 0 ? clipLaunchWorkflow : followPausesOnEdit != 0; }
     void pauseFollow (FollowView v) noexcept { followState.pause ((int) v, followPausing(), isFollowingView (v)); }
+    // Continuous scrolling rewrites the Playlist's position all the time, so a scroll by hand must pause it in every layout
+    bool scrollPausing (FollowView v) const noexcept { return followPausing() || (v == FollowView::playlist && continuousScrollPlaylist); }
     // round 190kp: a sideways scroll a view saw between two frames (not counted right after a layout switch)
     void pauseFollowForScroll (FollowView v) noexcept
     {
-        followState.pauseForScroll ((int) v, followPausing(), isFollowingView (v), juce::Time::getMillisecondCounterHiRes());
+        followState.pauseForScroll ((int) v, scrollPausing (v), isFollowingView (v), juce::Time::getMillisecondCounterHiRes());
     }
     // (round 190kp: a pause counts only where pausing is on, see core/FollowPause.h)
-    bool isFollowPaused (FollowView v) const noexcept { return followState.isPaused ((int) v, followPausing()); }
+    bool isFollowPaused (FollowView v) const noexcept { return followState.isPaused ((int) v, scrollPausing (v)); }
     // Follow is on for the view and not paused now
-    bool followsNow (FollowView v) const noexcept { return followState.follows ((int) v, isFollowingView (v), followPausing()); }
+    bool followsNow (FollowView v) const noexcept { return followState.follows ((int) v, isFollowingView (v), scrollPausing (v)); }
     // the song changed during a gesture or a key of the view (an edit by hand)
     void pauseFollowIfEdited (FollowView v, std::uint64_t before, std::uint64_t after) noexcept
     {
